@@ -3,6 +3,20 @@ mod input;
 use crate::data_types::*;
 pub use input::InputHandler;
 
+pub fn run() {
+    let mut registry = load_registry();
+    let mut input_handler = InputHandler::new();
+
+    match navigation(&mut input_handler) {
+        1 => add_students(&mut input_handler, &mut registry),
+        2 => remove_students(&mut input_handler, &mut registry),
+        3 => list_students(&registry),
+        4 => (),
+        _ => println!("Incorrect choice."),
+    }
+    save_registry(&registry);
+}
+
 pub fn navigation(input_handler: &mut InputHandler) -> u8 {
     println!("What do you want to do?");
     println!("1 - add student");
