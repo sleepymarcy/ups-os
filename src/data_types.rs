@@ -47,12 +47,12 @@ impl Display for Student {
 }
 
 #[derive(serde::Serialize, serde::Deserialize, Debug)]
-pub struct SchoolRegistry {
+pub struct Registry {
     last_student_id: StudentId,
     pub students: HashMap<StudentId, Student>,
 }
 
-impl SchoolRegistry {
+impl Registry {
     pub fn new() -> Self {
         Self {
             last_student_id: 0,
@@ -69,12 +69,12 @@ impl SchoolRegistry {
     }
 }
 
-pub fn save_registry(value: &SchoolRegistry) {
+pub fn save_registry(value: &Registry) {
     let add_new: String = serde_json::to_string_pretty(value).unwrap();
     fs::write("registry.json", add_new).unwrap();
 }
 
-pub fn load_registry() -> SchoolRegistry {
+pub fn load_registry() -> Registry {
     const REGISTRY_FILE: &str = "registry.json";
     let maybe_data = fs::read_to_string(REGISTRY_FILE);
     // TODO: let the user chose if they want to create a new registry.
@@ -87,10 +87,10 @@ pub fn load_registry() -> SchoolRegistry {
             let problem = serde_json::from_str(data.as_str());
             match problem {
                 Ok(data) => data,
-                Err(_) => SchoolRegistry::new(),
+                Err(_) => Registry::new(),
             }
-        },
-        Err(_) => SchoolRegistry::new(),
+        }
+        Err(_) => Registry::new(),
     }
 }
 

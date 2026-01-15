@@ -1,10 +1,10 @@
 // #![allow(warnings)]
 
 mod data_types;
-mod registry;
+mod terminal_interface;
 
 use data_types::*;
-use registry::*;
+use terminal_interface::{InputHandler, add_students, list_students, navigation, remove_students};
 
 fn main() {
     let mut registry = load_registry();
