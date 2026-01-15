@@ -34,7 +34,7 @@ pub fn add_students(input_handler: &mut InputHandler, registry: &mut Registry) {
         let students_number = input_handler.read_number();
 
         for _ in 0..students_number {
-            registry.add_student(get_student_data(input_handler));
+            registry.add_student(&get_student_data(input_handler));
         }
     }
 }

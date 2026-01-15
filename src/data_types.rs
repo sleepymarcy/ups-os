@@ -30,10 +30,10 @@ pub struct Student {
     pub grades: Vec<GradeId>,
 }
 impl Student {
-    fn new(id: StudentId, name: String) -> Self {
+    fn new(id: StudentId, name: &str) -> Self {
         Self {
             id,
-            name,
+            name: name.to_string(),
             semester: 0,
             groups: Vec::new(),
             grades: Vec::new(),
@@ -42,7 +42,7 @@ impl Student {
 }
 impl Display for Student {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.name)
+        write!(f, "[{}]: {}", self.id, self.name)
     }
 }
 
@@ -60,12 +60,23 @@ impl Registry {
         }
     }
 
-    pub fn add_student(&mut self, name: String) {
+    pub fn add_student(&mut self, name: &str) {
         self.last_student_id += 1;
         self.students.insert(
             self.last_student_id,
             Student::new(self.last_student_id, name),
         );
+    }
+
+    pub fn students_sorted(&self) -> Vec<String> {
+        let mut names: Vec<_> = Vec::with_capacity(self.students.len());
+
+        let mut keys: Vec<_> = self.students.keys().collect();
+        keys.sort();
+        for key in keys {
+            names.push(format!("{}", self.students.get(key).unwrap()));
+        }
+        names
     }
 }
 
