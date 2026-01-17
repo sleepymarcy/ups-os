@@ -68,15 +68,10 @@ impl Registry {
         );
     }
 
-    pub fn students_sorted(&self) -> Vec<String> {
-        let mut names: Vec<_> = Vec::with_capacity(self.students.len());
-
-        let mut keys: Vec<_> = self.students.keys().collect();
-        keys.sort();
-        for key in keys {
-            names.push(format!("{}", self.students.get(key).unwrap()));
-        }
-        names
+    pub fn students_sorted(&self) -> Vec<&Student> {
+        let mut sorted: Vec<_> = self.students.values().collect();
+        sorted.sort_unstable_by_key(|student| student.id);
+        sorted
     }
 }
 

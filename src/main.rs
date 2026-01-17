@@ -67,8 +67,8 @@ fn update_state(state: &mut App, message: UiMessage) {
             state.student_name.clear();
             state.students_list.clear();
 
-            for name in &state.registry.students_sorted() {
-                state.students_list.push_str(name.as_str());
+            for student in state.registry.students_sorted() {
+                state.students_list.push_str(&format!("{}", student));
                 state.students_list.push('\n');
             }
         }
