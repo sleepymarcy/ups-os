@@ -8,11 +8,11 @@ use std::ops::Add;
 use iced::{
     self, Element,
     wgpu::wgc::registry,
-    widget::{button, column, text, text_input},
+    widget::{button, column, row, text, text_input},
 };
 
 use crate::{
-    data_types::{Registry, Student, load_registry, save_registry},
+    data_types::{Registry, Student, StudentId, load_registry, save_registry},
     terminal_interface::list_students,
 };
 
@@ -22,19 +22,28 @@ fn main() -> iced::Result {
 }
 
 // #[derive(Default)]
-struct App {
+struct AppState {
     // data for UI
     student_name: String,
-    students_list: String,
+    student_list: Vec<(StudentId, String)>,
 
     // internal data base
     registry: Registry,
 }
-impl Default for App {
+impl AppState {
+    fn reload_students_list(&mut self) {
+        let students = self.registry.students_sorted();
+        self.student_list.clear();
+        for student in students {
+            self.student_list.push((student.id, format!("{}", student)));
+        }
+    }
+}
+impl Default for AppState {
     fn default() -> Self {
         Self {
             student_name: String::default(),
-            students_list: String::new(),
+            student_list: Vec::new(),
             registry: Registry::new(),
         }
     }
@@ -44,33 +53,44 @@ impl Default for App {
 enum UiMessage {
     ThingHappened(String),
     AddStudentPressed,
+    RemoveStudentPressed(StudentId),
 }
 
-// update view and send message to update_state
-fn view(state: &App) -> Element<UiMessage> {
-    // name: text input
+fn view(state: &AppState) -> Element<UiMessage> {
+    let mut dzieci = Vec::new();
+
+    for (id, student_formatted) in &state.student_list {
+        let dane_studenta = format!("{}", student_formatted);
+        dzieci.push(
+            row![
+                text(dane_studenta),
+                button("Remove").on_press(UiMessage::RemoveStudentPressed(*id))
+            ]
+            .into(),
+        );
+    }
+
+    let widget_kolumna_ze_studentami = column(dzieci);
+
     column![
         text_input("Student's name", &state.student_name).on_input(UiMessage::ThingHappened),
         button("Add student").on_press(UiMessage::AddStudentPressed),
-        text(&state.students_list),
+        widget_kolumna_ze_studentami,
     ]
     .into()
-    // add student: button
 }
 
-fn update_state(state: &mut App, message: UiMessage) {
+fn update_state(state: &mut AppState, message: UiMessage) {
     match message {
         UiMessage::ThingHappened(text) => state.student_name = text,
         UiMessage::AddStudentPressed => {
             state.registry.add_student(&state.student_name);
-            // terminal_interface::list_students(&state.registry);
             state.student_name.clear();
-            state.students_list.clear();
-
-            for student in state.registry.students_sorted() {
-                state.students_list.push_str(&format!("{}", student));
-                state.students_list.push('\n');
-            }
+            state.reload_students_list();
+        }
+        UiMessage::RemoveStudentPressed(id) => {
+            state.registry.students.remove(&id);
+            state.reload_students_list();
         }
     }
 }
